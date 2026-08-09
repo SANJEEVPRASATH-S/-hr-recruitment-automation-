@@ -1,0 +1,19 @@
+{% macro status_pill(status) %}
+  {% if status == 'Pending' %}<span class="pill pill-pending"><span class="dot"></span>Pending</span>
+  {% elif status == 'Selected' %}<span class="pill pill-selected"><span class="dot"></span>Selected</span>
+  {% elif status == 'Offer Sent' %}<span class="pill pill-offersent"><span class="dot"></span>Offer Sent</span>
+  {% elif status == 'Rejected' %}<span class="pill pill-rejected"><span class="dot"></span>Rejected</span>
+  {% elif status == 'Joined' %}<span class="pill pill-joined"><span class="dot"></span>Joined</span>
+  {% else %}<span class="pill pill-pending">{{ status }}</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro email_pill(status) %}
+  {% if status.startswith('Sent (Demo') %}<span class="pill pill-demo"><span class="dot"></span>Sent · Demo</span>
+  {% elif status.startswith('Sent') %}<span class="pill pill-sent"><span class="dot"></span>Sent</span>
+  {% elif status.startswith('Failed') %}<span class="pill pill-failed"><span class="dot"></span>Failed</span>
+  {% else %}<span class="pill pill-notsent"><span class="dot"></span>Not Sent</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro initials(name) %}{{ name.split(' ')[0][0] }}{% if name.split(' ')|length > 1 %}{{ name.split(' ')[-1][0] }}{% endif %}{% endmacro %}

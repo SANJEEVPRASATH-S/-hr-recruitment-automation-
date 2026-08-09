@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'add' %}Add Candidate{% else %}Edit Candidate{% endif %}{% endblock %}
+{% block page_title %}{% if mode == 'add' %}Add Candidate{% else %}Edit Candidate{% endif %}{% endblock %}
+{% block page_subtitle %}{% if mode == 'add' %}Enter candidate details to add them to the pipeline.{% else %}Update candidate details.{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 760px;">
+  <div class="card-body">
+    <form method="post" novalidate>
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Full Name <span class="required">*</span></label>
+          <input class="form-control {% if errors.full_name %}is-invalid{% endif %}" type="text" name="full_name" value="{{ form.get('full_name','') }}" placeholder="e.g. Ananya Rao">
+          {% if errors.full_name %}<div class="field-error">{{ errors.full_name }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label>Email <span class="required">*</span></label>
+          <input class="form-control {% if errors.email %}is-invalid{% endif %}" type="text" name="email" value="{{ form.get('email','') }}" placeholder="candidate@example.com">
+          {% if errors.email %}<div class="field-error">{{ errors.email }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number <span class="required">*</span></label>
+          <input class="form-control {% if errors.phone %}is-invalid{% endif %}" type="text" name="phone" value="{{ form.get('phone','') }}" placeholder="+91 98765 43210">
+          {% if errors.phone %}<div class="field-error">{{ errors.phone }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label>Job Role <span class="required">*</span></label>
+          <input class="form-control {% if errors.job_role %}is-invalid{% endif %}" type="text" name="job_role" value="{{ form.get('job_role','') }}" placeholder="e.g. Software Engineer">
+          {% if errors.job_role %}<div class="field-error">{{ errors.job_role }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label>Joining Date <span class="required">*</span></label>
+          <input class="form-control {% if errors.joining_date %}is-invalid{% endif %}" type="date" name="joining_date" value="{{ form.get('joining_date','') }}">
+          {% if errors.joining_date %}<div class="field-error">{{ errors.joining_date }}</div>{% endif %}
+        </div>
+
+        <div class="form-group full">
+          <label>Selection Status <span class="required">*</span></label>
+          <select class="form-control {% if errors.selection_status %}is-invalid{% endif %}" name="selection_status">
+            {% for s in statuses %}
+              <option value="{{ s }}" {% if (form.get('selection_status','Pending') or 'Pending') == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.selection_status %}<div class="field-error">{{ errors.selection_status }}</div>{% endif %}
+        </div>
+
+      </div>
+
+      <div style="margin-top: 22px; display:flex; gap:10px;">
+        <button type="submit" class="btn btn-teal">{% if mode == 'add' %}Add Candidate{% else %}Save Changes{% endif %}</button>
+        {% if mode == 'edit' %}
+          <a href="{{ url_for('candidate_detail', candidate_id=candidate_id) }}" class="btn btn-outline">Cancel</a>
+        {% else %}
+          <a href="{{ url_for('candidate_list') }}" class="btn btn-outline">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

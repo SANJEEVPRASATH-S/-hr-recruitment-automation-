@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_helpers.html" import status_pill %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Recruitment Dashboard{% endblock %}
+{% block page_subtitle %}A live overview of your candidate pipeline and offer automation.{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('add_candidate') }}" class="btn btn-teal">+ Add Candidate</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="grid-stats">
+  <div class="stat-card">
+    <div class="stat-label">Total Candidates</div>
+    <div class="stat-value">{{ stats.total }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Offer Letters Generated</div>
+    <div class="stat-value">{{ stats.offers_generated }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Emails Sent</div>
+    <div class="stat-value">{{ stats.emails_sent }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Emails Failed</div>
+    <div class="stat-value">{{ stats.emails_failed }}</div>
+  </div>
+</div>
+
+<div class="dash-grid">
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Pipeline by Status</h2>
+    </div>
+    <div class="card-body">
+      {% set order = ['Pending','Selected','Offer Sent','Joined','Rejected'] %}
+      {% if stats.total == 0 %}
+        <div class="empty-state">
+          <div class="empty-icon">👋</div>
+          <p>No candidates yet. Add your first candidate to get started.</p>
+          <a href="{{ url_for('add_candidate') }}" class="btn btn-primary">+ Add Candidate</a>
+        </div>
+      {% else %}
+        {% for s in order %}
+          {% set count = stats.by_status.get(s, 0) %}
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+            <div style="width:110px;">{{ status_pill(s) }}</div>
+            <div style="flex:1; background:var(--canvas); border-radius:6px; height:10px; overflow:hidden;">
+              <div style="width: {{ (count / stats.total * 100) if stats.total else 0 }}%; background:var(--teal); height:100%;"></div>
+            </div>
+            <div style="width:24px; text-align:right; font-weight:700; font-size:13px;">{{ count }}</div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Recent Activity</h2>
+    </div>
+    <div class="card-body">
+      {% if stats.recent_activity %}
+        {% for a in stats.recent_activity %}
+          <div class="activity-item">
+            <div class="activity-dot"></div>
+            <div>
+              <div class="activity-action">{{ a.action }}</div>
+              <div class="activity-details">{{ a.details }}</div>
+              <div class="activity-time">{{ a.created_at }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <p>No activity yet.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

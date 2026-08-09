@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_helpers.html" import status_pill, email_pill, initials %}
+{% block title %}Candidates{% endblock %}
+{% block page_title %}Candidates{% endblock %}
+{% block page_subtitle %}Manage candidate records, generate offer letters, and send recruitment emails.{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('add_candidate') }}" class="btn btn-teal">+ Add Candidate</a>
+{% endblock %}
+
+{% block content %}
+
+<form method="get" class="filters-bar">
+  <input type="text" name="search" placeholder="Search by name or email..." value="{{ search }}">
+  <select name="status" onchange="this.form.submit()">
+    <option value="">All Statuses</option>
+    {% for s in statuses %}
+      <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <select name="role" onchange="this.form.submit()">
+    <option value="">All Roles</option>
+    {% for r in roles %}
+      <option value="{{ r }}" {% if role_filter == r %}selected{% endif %}>{{ r }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+  {% if search or status_filter or role_filter %}
+    <a href="{{ url_for('candidate_list') }}" class="btn btn-outline btn-sm">Clear</a>
+  {% endif %}
+</form>
+
+<div class="card">
+  {% if candidates %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Candidate</th>
+        <th>Role</th>
+        <th>Joining Date</th>
+        <th>Status</th>
+        <th>Email</th>
+        <th style="text-align:right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in candidates %}
+      <tr>
+        <td>
+          <div class="cand-name-cell">
+            <div class="avatar-chip">{{ initials(c.full_name) }}</div>
+            <div>
+              <div class="cand-name">{{ c.full_name }}</div>
+              <div class="cand-email">{{ c.email }}</div>
+            </div>
+          </div>
+        </td>
+        <td>{{ c.job_role }}</td>
+        <td class="mono">{{ c.joining_date }}</td>
+        <td>{{ status_pill(c.selection_status) }}</td>
+        <td>{{ email_pill(c.email_status) }}</td>
+        <td>
+          <div class="row-actions" style="justify-content:flex-end;">
+            <a href="{{ url_for('candidate_detail', candidate_id=c.id) }}" class="btn btn-outline btn-sm">View</a>
+            <a href="{{ url_for('edit_candidate', candidate_id=c.id) }}" class="btn btn-outline btn-sm">Edit</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <p>No candidates match your filters.</p>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

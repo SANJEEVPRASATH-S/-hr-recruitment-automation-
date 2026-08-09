@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% from "_helpers.html" import status_pill, email_pill, initials %}
+{% block title %}{{ candidate.full_name }}{% endblock %}
+{% block page_title %}Candidate Profile{% endblock %}
+{% block page_subtitle %}View details, generate the offer letter, and send the recruitment email.{% endblock %}
+{% block page_actions %}
+  <a href="{{ url_for('candidate_list') }}" class="btn btn-outline">← Back to Candidates</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="dash-grid">
+
+  <div class="card">
+    <div class="card-body">
+      <div class="detail-header">
+        <div class="detail-avatar">{{ initials(candidate.full_name) }}</div>
+        <div style="flex:1;">
+          <p class="detail-name">{{ candidate.full_name }}</p>
+          <p class="detail-role">{{ candidate.job_role }}</p>
+        </div>
+        {{ status_pill(candidate.selection_status) }}
+      </div>
+
+      <div class="info-list">
+        <div class="info-item">
+          <div class="info-label">Email</div>
+          <div class="info-value">{{ candidate.email }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Phone</div>
+          <div class="info-value">{{ candidate.phone }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Joining Date</div>
+          <div class="info-value mono">{{ candidate.joining_date }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Added On</div>
+          <div class="info-value mono">{{ candidate.created_at }}</div>
+        </div>
+      </div>
+
+      <div style="margin-top:22px; display:flex; gap:10px;">
+        <a href="{{ url_for('edit_candidate', candidate_id=candidate.id) }}" class="btn btn-outline btn-sm">Edit Details</a>
+        <form method="post" action="{{ url_for('delete_candidate', candidate_id=candidate.id) }}" onsubmit="return confirm('Delete this candidate? This cannot be undone.');">
+          <button type="submit" class="btn btn-danger-outline btn-sm">Delete Candidate</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Offer Automation</h2>
+    </div>
+    <div class="card-body">
+
+      <div class="timeline-step {% if candidate.offer_letter_path %}done{% endif %}">
+        <div class="timeline-num">{% if candidate.offer_letter_path %}✓{% else %}1{% endif %}</div>
+        <div style="flex:1;">
+          <div class="timeline-title">Generate Offer Letter</div>
+          <div class="timeline-sub">
+            {% if candidate.offer_letter_path %}
+              Offer letter PDF ready for {{ candidate.full_name }}.
+            {% else %}
+              Create a personalized PDF offer letter for this candidate.
+            {% endif %}
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <form method="post" action="{{ url_for('generate_offer', candidate_id=candidate.id) }}">
+              <button type="submit" class="btn btn-primary btn-sm">
+                {% if candidate.offer_letter_path %}Regenerate PDF{% else %}Generate Offer Letter{% endif %}
+              </button>
+            </form>
+            {% if candidate.offer_letter_path %}
+              <a href="{{ url_for('download_offer', candidate_id=candidate.id) }}" class="btn btn-outline btn-sm">Download PDF</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-step {% if candidate.email_status.startswith('Sent') %}done{% endif %}">
+        <div class="timeline-num">{% if candidate.email_status.startswith('Sent') %}✓{% else %}2{% endif %}</div>
+        <div style="flex:1;">
+          <div class="timeline-title">Send Recruitment Email</div>
+          <div class="timeline-sub">
+            Sends a personalized email to <strong>{{ candidate.email }}</strong> with the offer letter attached.
+          </div>
+          <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
+            <form method="post" action="{{ url_for('send_email_route', candidate_id=candidate.id) }}">
+              <button type="submit" class="btn btn-teal btn-sm" {% if not candidate.offer_letter_path %}disabled{% endif %}>
+                Send Email
+              </button>
+            </form>
+            {{ email_pill(candidate.email_status) }}
+          </div>
+          {% if not candidate.offer_letter_path %}
+            <div class="field-error" style="margin-top:8px;">Generate the offer letter first.</div>
+          {% endif %}
+          {% if candidate.email_sent_at %}
+            <div class="activity-time" style="margin-top:6px;">Last attempt: {{ candidate.email_sent_at }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
